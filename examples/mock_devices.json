@@ -1,0 +1,28 @@
+[
+  {
+    "serial": "Q2XX-XXXX-XXXX",
+    "name": "Example Branch Gateway",
+    "mac": "02:00:00:00:00:10",
+    "networkId": "N_234567890123456789",
+    "productType": "appliance",
+    "model": "MX68",
+    "address": "10.0.0.1",
+    "lanIp": "10.0.0.1",
+    "wan1Ip": "192.0.2.10",
+    "firmware": "mx 18.107.2",
+    "url": "https://example.dashboard.meraki.com/N_234567890123456789/manage/nodes/list"
+  },
+  {
+    "serial": "Q2YY-YYYY-YYYY",
+    "name": "Example Access Point",
+    "mac": "02:00:00:00:00:11",
+    "networkId": "N_123456789012345678",
+    "productType": "wireless",
+    "model": "MR46",
+    "address": "10.1.0.21",
+    "lanIp": "10.1.0.21",
+    "wan1Ip": "192.0.2.11",
+    "firmware": "wireless 30.7.1",
+    "url": "https://example.dashboard.meraki.com/N_123456789012345678/manage/nodes/list"
+  }
+]

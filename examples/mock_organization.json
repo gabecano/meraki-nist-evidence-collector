@@ -1,0 +1,11 @@
+{
+  "id": "123456789012345678",
+  "name": "Example Organization",
+  "url": "https://example.dashboard.meraki.com",
+  "api": {
+    "enabled": true
+  },
+  "licensing": {
+    "model": "co-term"
+  }
+}
