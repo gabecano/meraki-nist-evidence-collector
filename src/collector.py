@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import argparse
 import email.utils
-import json
-import os
 import random
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Mapping, Optional
 from urllib.parse import urljoin, urlparse
 
-from dotenv import load_dotenv
 import requests
 
 
@@ -65,6 +60,15 @@ class MerakiFetcher:
                 "Accept": "application/json",
             }
         )
+
+    def close(self) -> None:
+        self.session.close()
+
+    def __enter__(self) -> "MerakiFetcher":
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.close()
 
     def request(
         self,
@@ -232,44 +236,134 @@ def fetch(api_key: str, path_or_url: str, **kwargs: Any) -> Optional[Any]:
     }).get(path_or_url, params=kwargs.get("params"))
 
 
-def load_mock_data() -> dict[str, Any]:
-    """Load sanitized, API-shaped fixtures for offline demonstrations."""
-    examples = Path(__file__).resolve().parent.parent / "examples"
-    return {
-        "organization": json.loads((examples / "mock_organization.json").read_text(encoding="utf-8")),
-        "networks": json.loads((examples / "mock_networks.json").read_text(encoding="utf-8")),
-        "devices": json.loads((examples / "mock_devices.json").read_text(encoding="utf-8")),
-    }
+def collect_snapshot(fetcher: MerakiFetcher, org_id: str) -> dict[str, Any]:
+    """Collect read-only organization and network configuration for assessment."""
+    collection_errors: list[dict[str, Any]] = []
 
+    def collect(
+        path: str,
+        endpoint: str,
+        *,
+        paginated: bool = False,
+    ) -> Any:
+        try:
+            if paginated:
+                return fetcher.fetch_all(path)
+            return fetcher.get(path)
+        except MerakiAPIError as exc:
+            collection_errors.append(
+                {
+                    "endpoint": endpoint,
+                    "status_code": exc.status_code,
+                    "message": (
+                        f"Meraki API returned HTTP {exc.status_code}."
+                        if exc.status_code is not None
+                        else "Request failed after retries."
+                    ),
+                }
+            )
+            return None
 
-def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Collect Meraki Dashboard API evidence.")
-    parser.add_argument(
-        "--mock-mode",
-        action="store_true",
-        help="print sanitized example data without credentials or network access",
+    organization_path = f"/organizations/{org_id}"
+    admins = collect(
+        f"{organization_path}/admins",
+        "/organizations/{organizationId}/admins",
+        paginated=True,
     )
-    args = parser.parse_args(argv)
+    login_security = collect(
+        f"{organization_path}/loginSecurity",
+        "/organizations/{organizationId}/loginSecurity",
+    )
+    networks = collect(
+        f"{organization_path}/networks",
+        "/organizations/{organizationId}/networks",
+        paginated=True,
+    )
+    config_templates = collect(
+        f"{organization_path}/configTemplates",
+        "/organizations/{organizationId}/configTemplates",
+        paginated=True,
+    )
+    devices = collect(
+        f"{organization_path}/inventory/devices",
+        "/organizations/{organizationId}/inventory/devices",
+        paginated=True,
+    )
 
-    if args.mock_mode:
-        print(json.dumps(load_mock_data(), indent=2))
-        return 0
+    network_evidence = None
+    if networks is not None:
+        network_evidence = []
+        for network in networks:
+            if not isinstance(network, dict):
+                collection_errors.append(
+                    {
+                        "endpoint": "/organizations/{organizationId}/networks",
+                        "status_code": None,
+                        "message": "A network response item was not an object.",
+                    }
+                )
+                network_evidence.append(
+                    {
+                        "network": None,
+                        "firewall_rules": None,
+                        "site_to_site_vpn": None,
+                        "syslog_servers": None,
+                    }
+                )
+                continue
 
-    load_dotenv()
-    api_key = os.getenv("MERAKI_API_KEY")
-    org_id = os.getenv("MERAKI_ORG_ID")
-    if not api_key or not org_id:
-        parser.error("set MERAKI_API_KEY and MERAKI_ORG_ID in .env or the environment")
+            network_id = network.get("id")
+            product_types = network.get("productTypes")
+            if not network_id:
+                collection_errors.append(
+                    {
+                        "endpoint": "/organizations/{organizationId}/networks",
+                        "status_code": None,
+                        "message": "A network response item did not include an ID.",
+                    }
+                )
+                network_evidence.append(
+                    {
+                        "network": network,
+                        "firewall_rules": None,
+                        "site_to_site_vpn": None,
+                        "syslog_servers": None,
+                    }
+                )
+                continue
 
-    fetcher = MerakiFetcher(api_key)
-    evidence = {
-        "organization": fetcher.get(f"/organizations/{org_id}"),
-        "networks": fetcher.fetch_all(f"/organizations/{org_id}/networks"),
-        "devices": fetcher.fetch_all(f"/organizations/{org_id}/inventoryDevices"),
+            network_path = f"/networks/{network_id}"
+            appliance_enabled = isinstance(product_types, list) and "appliance" in product_types
+            firewall_rules = None
+            site_to_site_vpn = None
+            if appliance_enabled:
+                firewall_rules = collect(
+                    f"{network_path}/appliance/firewall/l3FirewallRules",
+                    "/networks/{networkId}/appliance/firewall/l3FirewallRules",
+                )
+                site_to_site_vpn = collect(
+                    f"{network_path}/appliance/vpn/siteToSiteVpn",
+                    "/networks/{networkId}/appliance/vpn/siteToSiteVpn",
+                )
+
+            syslog_servers = collect(
+                f"{network_path}/syslogServers",
+                "/networks/{networkId}/syslogServers",
+            )
+            network_evidence.append(
+                {
+                    "network": network,
+                    "firewall_rules": firewall_rules,
+                    "site_to_site_vpn": site_to_site_vpn,
+                    "syslog_servers": syslog_servers,
+                }
+            )
+
+    return {
+        "admins": admins,
+        "login_security": login_security,
+        "networks": network_evidence,
+        "config_templates": config_templates,
+        "devices": devices,
+        "collection_errors": collection_errors,
     }
-    print(json.dumps(evidence, indent=2))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

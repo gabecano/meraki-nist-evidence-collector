@@ -1,0 +1,8 @@
+[
+  {
+    "id": "T_123456789012345678",
+    "name": "Example Baseline Template",
+    "productTypes": ["appliance", "switch", "wireless"],
+    "timeZone": "America/Los_Angeles"
+  }
+]

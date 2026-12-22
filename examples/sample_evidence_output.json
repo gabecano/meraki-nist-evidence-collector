@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0-cr26-pilot",
+  "generated_at_utc": "2026-12-22T20:05:36Z",
+  "collector": {
+    "tool": "meraki-nist-evidence-collector",
+    "source_platform": "Cisco Meraki Dashboard API v1",
+    "target_scope": "Meraki organization (identifier redacted)"
+  },
+  "summary": {
+    "total_controls_evaluated": 6,
+    "controls_assessed": 6,
+    "passed": 6,
+    "failed": 0,
+    "not_assessed": 0,
+    "compliance_score_pct": 100.0
+  },
+  "raw_snapshot_sha256": "21dc71e3349c3b4653549a50e07ccfef732e98c119031df93ab71bda7a6208dc",
+  "collection_errors": [],
+  "control_assessments": [
+    {
+      "control_ids": [
+        "IA-2(1)",
+        "AC-2"
+      ],
+      "control_family": "Access Control and Identification and Authentication",
+      "control_title": "Dashboard administrator MFA and organization enforcement",
+      "status": "PASS",
+      "severity": "HIGH",
+      "finding_summary": "Organization-wide MFA enforcement is enabled and all 2 returned administrator account(s) report MFA enabled.",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/admins",
+          "/organizations/{organizationId}/loginSecurity"
+        ],
+        "evaluated_object_count": 2,
+        "raw_payload_sha256": "70e77476a36acfafa42fe0afc48ab4c0997e107391de4c552138a69c35b59b28"
+      },
+      "remediation_guidance": "No remediation required."
+    },
+    {
+      "control_ids": [
+        "AC-11",
+        "AC-3"
+      ],
+      "control_family": "Access Control",
+      "control_title": "Idle timeout and login IP-range hardening",
+      "status": "PASS",
+      "severity": "MODERATE",
+      "finding_summary": "Idle timeout is enforced within the configured maximum and login IP-range enforcement has at least one range.",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/loginSecurity"
+        ],
+        "evaluated_object_count": 1,
+        "raw_payload_sha256": "fe56e15aa57c64dbb4b07d312438e12eb2133de64c831c5a68a86bd1eecfc598"
+      },
+      "remediation_guidance": "No remediation required."
+    },
+    {
+      "control_ids": [
+        "AC-7"
+      ],
+      "control_family": "Access Control",
+      "control_title": "Dashboard account lockout after failed logins",
+      "status": "PASS",
+      "severity": "MODERATE",
+      "finding_summary": "Account lockout is enforced after 5 consecutive failed login attempt(s).",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/loginSecurity"
+        ],
+        "evaluated_object_count": 1,
+        "raw_payload_sha256": "fe56e15aa57c64dbb4b07d312438e12eb2133de64c831c5a68a86bd1eecfc598"
+      },
+      "remediation_guidance": "No remediation required."
+    },
+    {
+      "control_ids": [
+        "SC-7",
+        "AC-4"
+      ],
+      "control_family": "Access Control and System and Communications Protection",
+      "control_title": "L3 firewall boundary posture and rule logging",
+      "status": "PASS",
+      "severity": "HIGH",
+      "finding_summary": "No unrestricted allow rules were found across 2 appliance network(s); 3 rule(s) were evaluated for logging.",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/networks",
+          "/networks/{networkId}/appliance/firewall/l3FirewallRules"
+        ],
+        "evaluated_object_count": 3,
+        "raw_payload_sha256": "4d7755ecfb9c95fea2ef05c534972bd79eab05e9db22233763df8ea2a4cada31"
+      },
+      "remediation_guidance": "No remediation required."
+    },
+    {
+      "control_ids": [
+        "AU-2",
+        "AU-3"
+      ],
+      "control_family": "Audit and Accountability",
+      "control_title": "Centralized security and appliance event telemetry",
+      "status": "PASS",
+      "severity": "MODERATE",
+      "finding_summary": "Every one of 2 network(s) has a syslog server configured for security or appliance events.",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/networks",
+          "/networks/{networkId}/syslogServers"
+        ],
+        "evaluated_object_count": 2,
+        "raw_payload_sha256": "7583e7946d9b573ec340774f32ed5d8fb42fd32576cc9f33200ec4ce2baca461"
+      },
+      "remediation_guidance": "No remediation required."
+    },
+    {
+      "control_ids": [
+        "CM-2",
+        "CM-6"
+      ],
+      "control_family": "Configuration Management",
+      "control_title": "Network configuration-template binding presence",
+      "status": "PASS",
+      "severity": "MODERATE",
+      "finding_summary": "All 2 network(s) report a template binding and the organization has configuration templates. The API response does not associate each network with a specific template ID; approval and configuration drift are not assessed.",
+      "evidence_artifact": {
+        "endpoints": [
+          "/organizations/{organizationId}/networks",
+          "/organizations/{organizationId}/configTemplates"
+        ],
+        "evaluated_object_count": 2,
+        "raw_payload_sha256": "09f5df79ceb258891dced8e605ce8f95fcedfa8c281e8a5b9fdeda8e78fd3353"
+      },
+      "remediation_guidance": "No remediation required for binding presence."
+    }
+  ]
+}

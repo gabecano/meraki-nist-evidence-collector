@@ -6,7 +6,8 @@
     "productTypes": ["appliance", "switch", "wireless"],
     "timeZone": "America/Los_Angeles",
     "tags": ["example", "headquarters"],
-    "url": "https://example.dashboard.meraki.com/N_123456789012345678/manage/usage/list"
+    "isBoundToConfigTemplate": true,
+    "url": "https://dashboard.example.invalid/N_123456789012345678/manage/usage/list"
   },
   {
     "id": "N_234567890123456789",
@@ -15,6 +16,7 @@
     "productTypes": ["appliance", "wireless"],
     "timeZone": "America/Chicago",
     "tags": ["example", "branch"],
-    "url": "https://example.dashboard.meraki.com/N_234567890123456789/manage/usage/list"
+    "isBoundToConfigTemplate": true,
+    "url": "https://dashboard.example.invalid/N_234567890123456789/manage/usage/list"
   }
 ]

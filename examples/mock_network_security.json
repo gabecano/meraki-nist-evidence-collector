@@ -1,0 +1,88 @@
+{
+  "N_123456789012345678": {
+    "firewall_rules": {
+      "rules": [
+        {
+          "comment": "Allow approved application traffic",
+          "policy": "allow",
+          "protocol": "tcp",
+          "srcPort": "Any",
+          "srcCidr": "10.10.0.0/16",
+          "destPort": "443",
+          "destCidr": "203.0.113.0/24",
+          "syslogEnabled": true
+        },
+        {
+          "comment": "Block other traffic",
+          "policy": "deny",
+          "protocol": "any",
+          "srcPort": "Any",
+          "srcCidr": "Any",
+          "destPort": "Any",
+          "destCidr": "Any",
+          "syslogEnabled": false
+        }
+      ]
+    },
+    "site_to_site_vpn": {
+      "mode": "hub",
+      "hubs": [],
+      "subnets": [
+        {
+          "localSubnet": "10.10.0.0/16",
+          "useVpn": true
+        }
+      ]
+    },
+    "syslog_servers": {
+      "servers": [
+        {
+          "host": "logs.example.invalid",
+          "port": 514,
+          "roles": ["Security events", "Appliance event log"]
+        }
+      ]
+    }
+  },
+  "N_234567890123456789": {
+    "firewall_rules": {
+      "rules": [
+        {
+          "comment": "Allow approved application traffic",
+          "policy": "allow",
+          "protocol": "tcp",
+          "srcPort": "Any",
+          "srcCidr": "10.20.0.0/16",
+          "destPort": "443",
+          "destCidr": "203.0.113.0/24",
+          "syslogEnabled": true
+        }
+      ]
+    },
+    "site_to_site_vpn": {
+      "mode": "spoke",
+      "hubs": [
+        {
+          "hubId": "N_123456789012345678",
+          "useDefaultRoute": false,
+          "name": "Example Headquarters"
+        }
+      ],
+      "subnets": [
+        {
+          "localSubnet": "10.20.0.0/16",
+          "useVpn": true
+        }
+      ]
+    },
+    "syslog_servers": {
+      "servers": [
+        {
+          "host": "logs.example.invalid",
+          "port": 514,
+          "roles": ["Security events", "Appliance event log"]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "controls": [
+    {
+      "check": "organization_mfa_enforced",
+      "control_ids": ["IA-2(1)", "AC-2"],
+      "control_family": "Access Control and Identification and Authentication",
+      "control_title": "Dashboard administrator MFA and organization enforcement",
+      "severity": "HIGH",
+      "endpoints": [
+        "/organizations/{organizationId}/admins",
+        "/organizations/{organizationId}/loginSecurity"
+      ],
+      "parameters": {}
+    },
+    {
+      "check": "login_hardening",
+      "control_ids": ["AC-11", "AC-3"],
+      "control_family": "Access Control",
+      "control_title": "Idle timeout and login IP-range hardening",
+      "severity": "MODERATE",
+      "endpoints": ["/organizations/{organizationId}/loginSecurity"],
+      "parameters": {
+        "max_idle_timeout_minutes": 15
+      }
+    },
+    {
+      "check": "account_lockout",
+      "control_ids": ["AC-7"],
+      "control_family": "Access Control",
+      "control_title": "Dashboard account lockout after failed logins",
+      "severity": "MODERATE",
+      "endpoints": ["/organizations/{organizationId}/loginSecurity"],
+      "parameters": {}
+    },
+    {
+      "check": "firewall_posture",
+      "control_ids": ["SC-7", "AC-4"],
+      "control_family": "Access Control and System and Communications Protection",
+      "control_title": "L3 firewall boundary posture and rule logging",
+      "severity": "HIGH",
+      "endpoints": [
+        "/organizations/{organizationId}/networks",
+        "/networks/{networkId}/appliance/firewall/l3FirewallRules"
+      ],
+      "parameters": {}
+    },
+    {
+      "check": "centralized_syslog",
+      "control_ids": ["AU-2", "AU-3"],
+      "control_family": "Audit and Accountability",
+      "control_title": "Centralized security and appliance event telemetry",
+      "severity": "MODERATE",
+      "endpoints": [
+        "/organizations/{organizationId}/networks",
+        "/networks/{networkId}/syslogServers"
+      ],
+      "parameters": {
+        "required_roles": ["Security events", "Appliance event log"]
+      }
+    },
+    {
+      "check": "template_binding",
+      "control_ids": ["CM-2", "CM-6"],
+      "control_family": "Configuration Management",
+      "control_title": "Network configuration-template binding presence",
+      "severity": "MODERATE",
+      "endpoints": [
+        "/organizations/{organizationId}/networks",
+        "/organizations/{organizationId}/configTemplates"
+      ],
+      "parameters": {}
+    }
+  ]
+}

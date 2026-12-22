@@ -1,0 +1,18 @@
+[
+  {
+    "id": "123456789012345678",
+    "name": "Example Administrator",
+    "email": "admin@example.invalid",
+    "orgAccess": "full",
+    "twoFactorAuthEnabled": true,
+    "hasApiKey": false
+  },
+  {
+    "id": "234567890123456789",
+    "name": "Example Read-Only Administrator",
+    "email": "reviewer@example.invalid",
+    "orgAccess": "read-only",
+    "twoFactorAuthEnabled": true,
+    "hasApiKey": false
+  }
+]

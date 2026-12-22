@@ -1,0 +1,11 @@
+{
+  "enforceTwoFactorAuth": true,
+  "enforceAccountLockout": true,
+  "accountLockoutAttempts": 5,
+  "enforceIdleTimeout": true,
+  "idleTimeoutMinutes": 10,
+  "enforceLoginIpRanges": true,
+  "loginIpRanges": [
+    "192.0.2.0/24"
+  ]
+}
